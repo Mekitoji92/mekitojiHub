@@ -1,512 +1,464 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ro">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Calculator Rambursare Anticipată - Premium</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --primary: #6366f1;
-            --primary-hover: #4f46e5;
-            --bg: #0f172a;
-            --card-bg: rgba(30, 41, 59, 0.7);
-            --text: #f8fafc;
-            --text-muted: #94a3b8;
-            --glass: rgba(255, 255, 255, 0.05);
-            --glass-border: rgba(255, 255, 255, 0.1);
-            --accent: #10b981;
-            --danger: #ef4444;
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Inter', sans-serif;
-        }
-
-        body {
-            background-color: var(--bg);
-            background-image:
-                radial-gradient(circle at 20% 20%, rgba(99, 102, 241, 0.15) 0%, transparent 40%),
-                radial-gradient(circle at 80% 80%, rgba(16, 185, 129, 0.1) 0%, transparent 40%);
-            color: var(--text);
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 2rem;
-        }
-
-        .container {
-            max-width: 1100px;
-            width: 100%;
-            display: grid;
-            grid-template-columns: 1fr 1.2fr;
-            gap: 2rem;
-            animation: fadeIn 0.8s ease-out;
-        }
-
-        @media (max-width: 900px) {
-            .container {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .card {
-            background: var(--card-bg);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid var(--glass-border);
-            border-radius: 24px;
-            padding: 2.5rem;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-        }
-
-        h1 {
-            font-size: 1.8rem;
-            font-weight: 700;
-            margin-bottom: 2rem;
-            background: linear-gradient(90deg, #fff, #94a3b8);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .input-group {
-            margin-bottom: 1.5rem;
-        }
-
-        label {
-            display: block;
-            font-size: 0.875rem;
-            font-weight: 600;
-            color: var(--text-muted);
-            margin-bottom: 0.5rem;
-        }
-
-        input {
-            width: 100%;
-            padding: 1rem;
-            background: var(--glass);
-            border: 1px solid var(--glass-border);
-            border-radius: 12px;
-            color: #fff;
-            font-size: 1rem;
-            transition: all 0.3s;
-        }
-
-        input:focus {
-            outline: none;
-            border-color: var(--primary);
-            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.2);
-            background: rgba(255, 255, 255, 0.08);
-        }
-
-        .toggle-group {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 0.5rem;
-            background: var(--glass);
-            padding: 0.25rem;
-            border-radius: 14px;
-            margin-bottom: 1.5rem;
-        }
-
-        .toggle-option {
-            padding: 0.75rem;
-            text-align: center;
-            cursor: pointer;
-            border-radius: 10px;
-            font-size: 0.875rem;
-            font-weight: 600;
-            transition: all 0.3s;
-        }
-
-        .toggle-option.active {
-            background: var(--primary);
-            color: #fff;
-            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
-        }
-
-        .btn-calculate {
-            width: 100%;
-            padding: 1.25rem;
-            background: var(--primary);
-            color: #fff;
-            border: none;
-            border-radius: 14px;
-            font-size: 1rem;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.3s;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .btn-calculate:hover {
-            background: var(--primary-hover);
-            transform: translateY(-2px);
-            box-shadow: 0 10px 20px rgba(79, 70, 229, 0.4);
-        }
-
-        /* Results Area */
-        .results-header {
-            margin-bottom: 2rem;
-        }
-
-        .stat-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 1rem;
-            margin-bottom: 2rem;
-        }
-
-        /* Specific layout for the 3 smaller cards on the right */
-        .sub-stats {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 1rem;
-        }
-
-        .stat-card {
-            background: var(--glass);
-            padding: 1.25rem;
-            border-radius: 20px;
-            border: 1px solid var(--glass-border);
-            transition: transform 0.3s;
-        }
-
-        .stat-card:hover {
-            transform: scale(1.02);
-        }
-
-        .stat-label {
-            font-size: 0.7rem;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 0.35rem;
-            display: block;
-        }
-
-        .stat-value {
-            font-size: 1.25rem;
-            font-weight: 700;
-            color: var(--accent);
-        }
-
-        .stat-value.hero {
-            font-size: 2rem;
-        }
-
-        .comparison-table {
-            width: 100%;
-            border-collapse: separate;
-            border-spacing: 0 0.5rem;
-        }
-
-        .comparison-table th {
-            text-align: left;
-            padding: 0.5rem 1rem;
-            color: var(--text-muted);
-            font-size: 0.8rem;
-            font-weight: 400;
-        }
-
-        .comparison-table td {
-            padding: 1rem;
-            background: var(--glass);
-            border-top: 1px solid var(--glass-border);
-            border-bottom: 1px solid var(--glass-border);
-            font-size: 0.9rem;
-        }
-
-        .comparison-table td:first-child {
-            border-left: 1px solid var(--glass-border);
-            border-top-left-radius: 12px;
-            border-bottom-left-radius: 12px;
-            font-weight: 600;
-        }
-
-        .comparison-table td:last-child {
-            border-right: 1px solid var(--glass-border);
-            border-top-right-radius: 12px;
-            border-bottom-right-radius: 12px;
-        }
-
-        .diff-tag {
-            font-size: 0.75rem;
-            padding: 0.25rem 0.6rem;
-            border-radius: 6px;
-            margin-left: 0.5rem;
-            font-weight: 700;
-        }
-
-        .diff-good {
-            background: rgba(16, 185, 129, 0.2);
-            color: #10b981;
-        }
-
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B0F15">
+<title>Rambursare credit</title>
 <style>
-.hubbtn{position:fixed;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));z-index:2147483000;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 18px 0 14px;border-radius:999px;background:rgba(15,19,26,.9);color:#E8EDF5;border:1px solid rgba(255,255,255,.22);font:600 16px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-decoration:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 2px 10px rgba(0,0,0,.3);-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0B0F15; --surface:#151C27; --surface2:#1B2330; --line:#273140;
+  --fg:#E8EDF5; --muted:#8896AB; --accent:#7DA2FF; --good:#4ADE80; --warn:#FBBF24;
+  --f:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{
+  margin:0;min-height:100dvh;background:var(--bg);color:var(--fg);font-family:var(--f);
+  padding:calc(64px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+}
+main{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h1{margin:0 0 2px;font-size:26px;letter-spacing:-.02em}
+.sub{margin:0;color:var(--muted);font-size:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px}
+.lbl{display:block;color:var(--muted);font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;margin-bottom:6px}
+.big{font-size:32px;font-weight:750;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.rows{display:grid;gap:10px;margin-top:14px}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:baseline;font-size:16px}
+.row span:first-child{color:var(--muted)}
+.row b{font-weight:650;text-align:right;font-variant-numeric:tabular-nums}
+.row b span{color:var(--fg)}
+.row b small{display:block;color:var(--muted);font-weight:500;font-size:13px;margin-top:2px}
+.bar{height:8px;border-radius:99px;background:var(--surface2);overflow:hidden;margin-top:14px}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.barlbl{margin-top:6px;color:var(--muted);font-size:13px}
+label.lbl{margin-bottom:8px}
+.inp{display:flex;align-items:center;background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:0 14px}
+.inp:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px rgba(125,162,255,.2)}
+.inp input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--fg);font:700 28px/1 var(--f);padding:14px 0;font-variant-numeric:tabular-nums}
+.inp span{color:var(--muted);font-weight:600;font-size:18px}
+.hint{margin:8px 0 0;color:var(--muted);font-size:13px}
+.res{display:grid;gap:12px}
+.res .card{padding:16px 18px}
+.res .big.good{color:var(--good)}
+.res .big.acc{color:var(--accent)}
+.small{color:var(--muted);font-size:14px;margin-top:4px}
+.note{color:var(--muted);font-size:12.5px;line-height:1.5;margin:4px 2px 0}
+.hidden{display:none}
+.hubbtn{position:fixed;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));z-index:2147483000;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 18px 0 14px;border-radius:999px;background:rgba(15,19,26,.9);color:#E8EDF5;border:1px solid rgba(255,255,255,.22);font:600 16px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-decoration:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 2px 10px rgba(0,0,0,.3)}
 .hubbtn:active{transform:scale(.96)}
 .hubbtn:focus-visible{outline:3px solid #7DA2FF;outline-offset:2px}
-body{box-sizing:border-box;padding-top:calc(64px + env(safe-area-inset-top))}
 </style>
 </head>
-
 <body>
 <a class="hubbtn" href="../index.html" aria-label="Înapoi la Hub">← Hub</a>
+<main>
+  <header>
+    <h1>Rambursare credit</h1>
+    <p class="sub" id="azi"></p>
+  </header>
 
-    <div class="container">
-        <!-- Configuration Card -->
-        <div class="card">
-            <h1>Parametrii Creditului</h1>
-
-            <div class="input-group">
-                <label>Sold actual credit (RON)</label>
-                <input type="number" id="balance" placeholder="Ex: 250000" value="250000">
-            </div>
-
-            <div class="input-group">
-                <label>Dobânda anuală (%)</label>
-                <input type="number" step="0.01" id="rate" placeholder="Ex: 5.9" value="5.9">
-            </div>
-
-            <div class="input-group">
-                <label>Perioada rămasă (luni)</label>
-                <input type="number" id="months" placeholder="Ex: 240" value="240">
-            </div>
-
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
-                <div class="input-group">
-                    <label>Plată EXTRA (RON)</label>
-                    <input type="number" id="extra" placeholder="Ex: 10000" value="10000">
-                </div>
-                <div class="input-group">
-                    <label>Frecvență Plată</label>
-                    <div class="toggle-group" style="margin-bottom: 0;">
-                        <div class="toggle-option active" data-freq="once" onclick="setFrequency('once')">O dată</div>
-                        <div class="toggle-option" data-freq="annual" onclick="setFrequency('annual')">Anual</div>
-                    </div>
-                </div>
-            </div>
-
-            <label>Strategie Rambursare</label>
-            <div class="toggle-group">
-                <div class="toggle-option active" data-strategy="period" onclick="setStrategy('period')">Scade Perioada
-                </div>
-                <div class="toggle-option" data-strategy="installment" onclick="setStrategy('installment')">Scade Rata
-                </div>
-            </div>
-
-            <button class="btn-calculate" onclick="calculate()">Calculează Salvarea</button>
-        </div>
-
-        <!-- Results Card -->
-        <div id="results" class="card">
-            <div class="results-header">
-                <h1>Analiză Economii</h1>
-                <div class="stat-card"
-                    style="background: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.2); margin-top: 1rem;">
-                    <span class="stat-label">Total Dobândă Economisită</span>
-                    <div id="totalSavings" class="stat-value hero">0 RON</div>
-                </div>
-            </div>
-
-            <div class="stat-grid">
-                <!-- Column 1 -->
-                <div class="sub-stats">
-                    <div class="stat-card">
-                        <span class="stat-label" id="impactLabel">Timp Economisit</span>
-                        <div id="impactValue" class="stat-value">0 luni</div>
-                    </div>
-                    <div class="stat-card">
-                        <span class="stat-label">Noua Perioadă Rămasă</span>
-                        <div id="timeRemaining" class="stat-value">0 luni</div>
-                    </div>
-                </div>
-                <!-- Column 2 (New Monthly Payment - Now Hero) -->
-                <div class="sub-stats">
-                    <div class="stat-card"
-                        style="height: 100%; display: flex; flex-direction: column; justify-content: center;">
-                        <span class="stat-label">Noua Rată Lunară</span>
-                        <div id="newMonthly" class="stat-value" style="color: #6366f1;">0 RON</div>
-                    </div>
-                </div>
-            </div>
-
-            <table class="comparison-table">
-                <thead>
-                    <tr>
-                        <th>Indicator</th>
-                        <th>Inițial</th>
-                        <th>După Plată</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>Rata Lunară</td>
-                        <td id="compOldRate">0 RON</td>
-                        <td id="compNewRate">0 RON</td>
-                    </tr>
-                    <tr>
-                        <td>Total de Plată</td>
-                        <td id="compOldTotal">0 RON</td>
-                        <td id="compNewTotal">0 RON</td>
-                    </tr>
-                    <tr>
-                        <td>Durată Credit</td>
-                        <td id="compOldMonths">0 luni</td>
-                        <td id="compNewMonths">0 luni</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
+  <section class="card" aria-labelledby="t-acum">
+    <span class="lbl" id="t-acum">Mai ai de dat din credit</span>
+    <div class="big" id="sold"></div>
+    <div class="rows">
+      <div class="row"><span>Următoarea rată</span><b><span id="urm"></span><small id="urmdata"></small></b></div>
+      <div class="row"><span>Rate rămase</span><b id="rate"></b></div>
+      <div class="row"><span>Dobândă rămasă de plătit</span><b id="dob"></b></div>
     </div>
+    <div class="bar" aria-hidden="true"><i id="barfill"></i></div>
+    <div class="barlbl" id="barlbl"></div>
+  </section>
 
-    <script>
-        let currentStrategy = 'period';
-        let currentFrequency = 'once';
+  <section class="card">
+    <label class="lbl" for="depui">Cât depui acum</label>
+    <div class="inp"><input id="depui" type="text" inputmode="decimal" autocomplete="off" placeholder="0"><span>lei</span></div>
+    <p class="hint">Plată anticipată din principal, cu reducerea duratei: rata lunară rămâne aceeași, creditul se termină mai devreme.</p>
+  </section>
 
-        function setStrategy(strategy) {
-            currentStrategy = strategy;
-            document.querySelectorAll('[data-strategy]').forEach(opt => {
-                opt.classList.toggle('active', opt.dataset.strategy === strategy);
-            });
-            calculate();
-        }
+  <section class="res hidden" id="rez" aria-live="polite">
+    <div class="card">
+      <span class="lbl">Economisești</span>
+      <div class="big good" id="eco"></div>
+      <div class="small" id="ecodet"></div>
+    </div>
+    <div class="card">
+      <span class="lbl">Tai din credit</span>
+      <div class="big acc" id="tai"></div>
+      <div class="small" id="taidet"></div>
+    </div>
+    <div class="card">
+      <span class="lbl">Mai rămâne</span>
+      <div class="big" id="ram"></div>
+      <div class="rows">
+        <div class="row"><span>Rate rămase</span><b id="ramrate"></b></div>
+        <div class="row"><span>Ultima rată</span><b id="ramfin"></b></div>
+        <div class="row"><span>Dobândă rămasă de plătit</span><b id="ramdob"></b></div>
+      </div>
+    </div>
+  </section>
 
-        function setFrequency(freq) {
-            currentFrequency = freq;
-            document.querySelectorAll('[data-freq]').forEach(opt => {
-                opt.classList.toggle('active', opt.dataset.freq === freq);
-            });
-            calculate();
-        }
+  <p class="note" id="nota"></p>
+</main>
 
-        function calculateAnnuity(principal, annualRate, months) {
-            if (months <= 0 || principal <= 0) return 0;
-            const r = annualRate / 100 / 12;
-            if (r === 0) return principal / months;
-            return principal * (r * Math.pow(1 + r, months)) / (Math.pow(1 + r, months) - 1);
-        }
+<script>
+/* Graficul de rambursare BT, tipărit pe 17.12.2026.
+   [data plății, total de plată, principal, dobândă, comisioane, sold după plată] */
+const GRAFIC = [["2026-12-20",2467.61,837.55,1630.06,0.0,323559.3],
+["2027-01-20",2467.61,876.78,1590.83,0.0,322682.52],
+["2027-02-20",2467.61,881.09,1586.52,0.0,321801.43],
+["2027-03-20",2467.61,885.42,1582.19,0.0,320916.01],
+["2027-04-20",2467.61,889.77,1577.84,0.0,320026.24],
+["2027-05-20",2467.61,894.15,1573.46,0.0,319132.09],
+["2027-06-20",2467.61,898.54,1569.07,0.0,318233.55],
+["2027-06-30",150.0,0.0,0.0,150.0,318233.55],
+["2027-07-20",2467.61,902.96,1564.65,0.0,317330.59],
+["2027-08-20",2467.61,907.4,1560.21,0.0,316423.19],
+["2027-09-20",2467.61,911.86,1555.75,0.0,315511.33],
+["2027-10-20",2467.61,916.35,1551.26,0.0,314594.98],
+["2027-11-20",2467.61,920.85,1546.76,0.0,313674.13],
+["2027-12-20",2467.61,925.38,1542.23,0.0,312748.75],
+["2028-01-20",2467.61,929.93,1537.68,0.0,311818.82],
+["2028-02-20",2467.61,934.5,1533.11,0.0,310884.32],
+["2028-03-20",2467.61,939.1,1528.51,0.0,309945.22],
+["2028-04-20",2467.61,943.71,1523.9,0.0,309001.51],
+["2028-05-20",2467.61,948.35,1519.26,0.0,308053.16],
+["2028-06-20",2467.61,953.02,1514.59,0.0,307100.14],
+["2028-06-30",150.0,0.0,0.0,150.0,307100.14],
+["2028-07-20",2467.61,957.7,1509.91,0.0,306142.44],
+["2028-08-20",2934.25,802.65,2131.6,0.0,305339.79],
+["2028-09-20",2934.25,786.69,2147.56,0.0,304553.1],
+["2028-10-20",2934.25,792.23,2142.02,0.0,303760.87],
+["2028-11-20",2934.25,797.8,2136.45,0.0,302963.07],
+["2028-12-20",2934.25,803.41,2130.84,0.0,302159.66],
+["2029-01-20",2934.25,809.06,2125.19,0.0,301350.6],
+["2029-02-20",2934.25,814.75,2119.5,0.0,300535.85],
+["2029-03-20",2934.25,820.48,2113.77,0.0,299715.37],
+["2029-04-20",2934.25,826.25,2108.0,0.0,298889.12],
+["2029-05-20",2934.25,832.06,2102.19,0.0,298057.06],
+["2029-06-20",2934.25,837.92,2096.33,0.0,297219.14],
+["2029-06-30",150.0,0.0,0.0,150.0,297219.14],
+["2029-07-20",2934.25,843.81,2090.44,0.0,296375.33],
+["2029-08-20",2934.25,849.74,2084.51,0.0,295525.59],
+["2029-09-20",2934.25,855.72,2078.53,0.0,294669.87],
+["2029-10-20",2934.25,861.74,2072.51,0.0,293808.13],
+["2029-11-20",2934.25,867.8,2066.45,0.0,292940.33],
+["2029-12-20",2934.25,873.9,2060.35,0.0,292066.43],
+["2030-01-20",2934.25,880.05,2054.2,0.0,291186.38],
+["2030-02-20",2934.25,886.24,2048.01,0.0,290300.14],
+["2030-03-20",2934.25,892.47,2041.78,0.0,289407.67],
+["2030-04-20",2934.25,898.75,2035.5,0.0,288508.92],
+["2030-05-20",2934.25,905.07,2029.18,0.0,287603.85],
+["2030-06-20",2934.25,911.44,2022.81,0.0,286692.41],
+["2030-06-30",150.0,0.0,0.0,150.0,286692.41],
+["2030-07-20",2934.25,917.85,2016.4,0.0,285774.56],
+["2030-08-20",2934.25,924.3,2009.95,0.0,284850.26],
+["2030-09-20",2934.25,930.8,2003.45,0.0,283919.46],
+["2030-10-20",2934.25,937.35,1996.9,0.0,282982.11],
+["2030-11-20",2934.25,943.94,1990.31,0.0,282038.17],
+["2030-12-20",2934.25,950.58,1983.67,0.0,281087.59],
+["2031-01-20",2934.25,957.27,1976.98,0.0,280130.32],
+["2031-02-20",2934.25,964.0,1970.25,0.0,279166.32],
+["2031-03-20",2934.25,970.78,1963.47,0.0,278195.54],
+["2031-04-20",2934.25,977.61,1956.64,0.0,277217.93],
+["2031-05-20",2934.25,984.48,1949.77,0.0,276233.45],
+["2031-06-20",2934.25,991.41,1942.84,0.0,275242.04],
+["2031-06-30",150.0,0.0,0.0,150.0,275242.04],
+["2031-07-20",2934.25,998.38,1935.87,0.0,274243.66],
+["2031-08-20",2934.25,1005.4,1928.85,0.0,273238.26],
+["2031-09-20",2934.25,1012.47,1921.78,0.0,272225.79],
+["2031-10-20",2934.25,1019.6,1914.65,0.0,271206.19],
+["2031-11-20",2934.25,1026.77,1907.48,0.0,270179.42],
+["2031-12-20",2934.25,1033.99,1900.26,0.0,269145.43],
+["2032-01-20",2934.25,1041.26,1892.99,0.0,268104.17],
+["2032-02-20",2934.25,1048.58,1885.67,0.0,267055.59],
+["2032-03-20",2934.25,1055.96,1878.29,0.0,265999.63],
+["2032-04-20",2934.25,1063.39,1870.86,0.0,264936.24],
+["2032-05-20",2934.25,1070.87,1863.38,0.0,263865.37],
+["2032-06-20",2934.25,1078.4,1855.85,0.0,262786.97],
+["2032-06-30",150.0,0.0,0.0,150.0,262786.97],
+["2032-07-20",2934.25,1085.98,1848.27,0.0,261700.99],
+["2032-08-20",2934.25,1093.62,1840.63,0.0,260607.37],
+["2032-09-20",2934.25,1101.31,1832.94,0.0,259506.06],
+["2032-10-20",2934.25,1109.06,1825.19,0.0,258397.0],
+["2032-11-20",2934.25,1116.86,1817.39,0.0,257280.14],
+["2032-12-20",2934.25,1124.71,1809.54,0.0,256155.43],
+["2033-01-20",2934.25,1132.62,1801.63,0.0,255022.81],
+["2033-02-20",2934.25,1140.59,1793.66,0.0,253882.22],
+["2033-03-20",2934.25,1148.61,1785.64,0.0,252733.61],
+["2033-04-20",2934.25,1156.69,1777.56,0.0,251576.92],
+["2033-05-20",2934.25,1164.83,1769.42,0.0,250412.09],
+["2033-06-20",2934.25,1173.02,1761.23,0.0,249239.07],
+["2033-06-30",150.0,0.0,0.0,150.0,249239.07],
+["2033-07-20",2934.25,1181.27,1752.98,0.0,248057.8],
+["2033-08-20",2934.25,1189.58,1744.67,0.0,246868.22],
+["2033-09-20",2934.25,1197.94,1736.31,0.0,245670.28],
+["2033-10-20",2934.25,1206.37,1727.88,0.0,244463.91],
+["2033-11-20",2934.25,1214.85,1719.4,0.0,243249.06],
+["2033-12-20",2934.25,1223.4,1710.85,0.0,242025.66],
+["2034-01-20",2934.25,1232.0,1702.25,0.0,240793.66],
+["2034-02-20",2934.25,1240.67,1693.58,0.0,239552.99],
+["2034-03-20",2934.25,1249.39,1684.86,0.0,238303.6],
+["2034-04-20",2934.25,1258.18,1676.07,0.0,237045.42],
+["2034-05-20",2934.25,1267.03,1667.22,0.0,235778.39],
+["2034-06-20",2934.25,1275.94,1658.31,0.0,234502.45],
+["2034-06-30",150.0,0.0,0.0,150.0,234502.45],
+["2034-07-20",2934.25,1284.92,1649.33,0.0,233217.53],
+["2034-08-20",2934.25,1293.95,1640.3,0.0,231923.58],
+["2034-09-20",2934.25,1303.05,1631.2,0.0,230620.53],
+["2034-10-20",2934.25,1312.22,1622.03,0.0,229308.31],
+["2034-11-20",2934.25,1321.45,1612.8,0.0,227986.86],
+["2034-12-20",2934.25,1330.74,1603.51,0.0,226656.12],
+["2035-01-20",2934.25,1340.1,1594.15,0.0,225316.02],
+["2035-02-20",2934.25,1349.53,1584.72,0.0,223966.49],
+["2035-03-20",2934.25,1359.02,1575.23,0.0,222607.47],
+["2035-04-20",2934.25,1368.58,1565.67,0.0,221238.89],
+["2035-05-20",2934.25,1378.2,1556.05,0.0,219860.69],
+["2035-06-20",2934.25,1387.9,1546.35,0.0,218472.79],
+["2035-06-30",150.0,0.0,0.0,150.0,218472.79],
+["2035-07-20",2934.25,1397.66,1536.59,0.0,217075.13],
+["2035-08-20",2934.25,1407.49,1526.76,0.0,215667.64],
+["2035-09-20",2934.25,1417.39,1516.86,0.0,214250.25],
+["2035-10-20",2934.25,1427.36,1506.89,0.0,212822.89],
+["2035-11-20",2934.25,1437.4,1496.85,0.0,211385.49],
+["2035-12-20",2934.25,1447.51,1486.74,0.0,209937.98],
+["2036-01-20",2934.25,1457.69,1476.56,0.0,208480.29],
+["2036-02-20",2934.25,1467.94,1466.31,0.0,207012.35],
+["2036-03-20",2934.25,1478.26,1455.99,0.0,205534.09],
+["2036-04-20",2934.25,1488.66,1445.59,0.0,204045.43],
+["2036-05-20",2934.25,1499.13,1435.12,0.0,202546.3],
+["2036-06-20",2934.25,1509.67,1424.58,0.0,201036.63],
+["2036-06-30",150.0,0.0,0.0,150.0,201036.63],
+["2036-07-20",2934.25,1520.29,1413.96,0.0,199516.34],
+["2036-08-20",2934.25,1530.99,1403.26,0.0,197985.35],
+["2036-09-20",2934.25,1541.75,1392.5,0.0,196443.6],
+["2036-10-20",2934.25,1552.6,1381.65,0.0,194891.0],
+["2036-11-20",2934.25,1563.52,1370.73,0.0,193327.48],
+["2036-12-20",2934.25,1574.51,1359.74,0.0,191752.97],
+["2037-01-20",2934.25,1585.59,1348.66,0.0,190167.38],
+["2037-02-20",2934.25,1596.74,1337.51,0.0,188570.64],
+["2037-03-20",2934.25,1607.97,1326.28,0.0,186962.67],
+["2037-04-20",2934.25,1619.28,1314.97,0.0,185343.39],
+["2037-05-20",2934.25,1630.67,1303.58,0.0,183712.72],
+["2037-06-20",2934.25,1642.14,1292.11,0.0,182070.58],
+["2037-06-30",150.0,0.0,0.0,150.0,182070.58],
+["2037-07-20",2934.25,1653.69,1280.56,0.0,180416.89],
+["2037-08-20",2934.25,1665.32,1268.93,0.0,178751.57],
+["2037-09-20",2934.25,1677.03,1257.22,0.0,177074.54],
+["2037-10-20",2934.25,1688.83,1245.42,0.0,175385.71],
+["2037-11-20",2934.25,1700.7,1233.55,0.0,173685.01],
+["2037-12-20",2934.25,1712.67,1221.58,0.0,171972.34],
+["2038-01-20",2934.25,1724.71,1209.54,0.0,170247.63],
+["2038-02-20",2934.25,1736.84,1197.41,0.0,168510.79],
+["2038-03-20",2934.25,1749.06,1185.19,0.0,166761.73],
+["2038-04-20",2934.25,1761.36,1172.89,0.0,165000.37],
+["2038-05-20",2934.25,1773.75,1160.5,0.0,163226.62],
+["2038-06-20",2934.25,1786.22,1148.03,0.0,161440.4],
+["2038-06-30",150.0,0.0,0.0,150.0,161440.4],
+["2038-07-20",2934.25,1798.79,1135.46,0.0,159641.61],
+["2038-08-20",2934.25,1811.44,1122.81,0.0,157830.17],
+["2038-09-20",2934.25,1824.18,1110.07,0.0,156005.99],
+["2038-10-20",2934.25,1837.01,1097.24,0.0,154168.98],
+["2038-11-20",2934.25,1849.93,1084.32,0.0,152319.05],
+["2038-12-20",2934.25,1862.94,1071.31,0.0,150456.11],
+["2039-01-20",2934.25,1876.04,1058.21,0.0,148580.07],
+["2039-02-20",2934.25,1889.24,1045.01,0.0,146690.83],
+["2039-03-20",2934.25,1902.52,1031.73,0.0,144788.31],
+["2039-04-20",2934.25,1915.91,1018.34,0.0,142872.4],
+["2039-05-20",2934.25,1929.38,1004.87,0.0,140943.02],
+["2039-06-20",2934.25,1942.95,991.3,0.0,139000.07],
+["2039-06-30",150.0,0.0,0.0,150.0,139000.07],
+["2039-07-20",2934.25,1956.62,977.63,0.0,137043.45],
+["2039-08-20",2934.25,1970.38,963.87,0.0,135073.07],
+["2039-09-20",2934.25,1984.24,950.01,0.0,133088.83],
+["2039-10-20",2934.25,1998.19,936.06,0.0,131090.64],
+["2039-11-20",2934.25,2012.25,922.0,0.0,129078.39],
+["2039-12-20",2934.25,2026.4,907.85,0.0,127051.99],
+["2040-01-20",2934.25,2040.65,893.6,0.0,125011.34],
+["2040-02-20",2934.25,2055.0,879.25,0.0,122956.34],
+["2040-03-20",2934.25,2069.46,864.79,0.0,120886.88],
+["2040-04-20",2934.25,2084.01,850.24,0.0,118802.87],
+["2040-05-20",2934.25,2098.67,835.58,0.0,116704.2],
+["2040-06-20",2934.25,2113.43,820.82,0.0,114590.77],
+["2040-06-30",150.0,0.0,0.0,150.0,114590.77],
+["2040-07-20",2934.25,2128.29,805.96,0.0,112462.48],
+["2040-08-20",2934.25,2143.26,790.99,0.0,110319.22],
+["2040-09-20",2934.25,2158.34,775.91,0.0,108160.88],
+["2040-10-20",2934.25,2173.52,760.73,0.0,105987.36],
+["2040-11-20",2934.25,2188.81,745.44,0.0,103798.55],
+["2040-12-20",2934.25,2204.2,730.05,0.0,101594.35],
+["2041-01-20",2934.25,2219.7,714.55,0.0,99374.65],
+["2041-02-20",2934.25,2235.31,698.94,0.0,97139.34],
+["2041-03-20",2934.25,2251.04,683.21,0.0,94888.3],
+["2041-04-20",2934.25,2266.87,667.38,0.0,92621.43],
+["2041-05-20",2934.25,2282.81,651.44,0.0,90338.62],
+["2041-06-20",2934.25,2298.87,635.38,0.0,88039.75],
+["2041-06-30",150.0,0.0,0.0,150.0,88039.75],
+["2041-07-20",2934.25,2315.04,619.21,0.0,85724.71],
+["2041-08-20",2934.25,2331.32,602.93,0.0,83393.39],
+["2041-09-20",2934.25,2347.72,586.53,0.0,81045.67],
+["2041-10-20",2934.25,2364.23,570.02,0.0,78681.44],
+["2041-11-20",2934.25,2380.86,553.39,0.0,76300.58],
+["2041-12-20",2934.25,2397.6,536.65,0.0,73902.98],
+["2042-01-20",2934.25,2414.47,519.78,0.0,71488.51],
+["2042-02-20",2934.25,2431.45,502.8,0.0,69057.06],
+["2042-03-20",2934.25,2448.55,485.7,0.0,66608.51],
+["2042-04-20",2934.25,2465.77,468.48,0.0,64142.74],
+["2042-05-20",2934.25,2483.11,451.14,0.0,61659.63],
+["2042-06-20",2934.25,2500.58,433.67,0.0,59159.05],
+["2042-06-30",150.0,0.0,0.0,150.0,59159.05],
+["2042-07-20",2934.25,2518.16,416.09,0.0,56640.89],
+["2042-08-20",2934.25,2535.88,398.37,0.0,54105.01],
+["2042-09-20",2934.25,2553.71,380.54,0.0,51551.3],
+["2042-10-20",2934.25,2571.67,362.58,0.0,48979.63],
+["2042-11-20",2934.25,2589.76,344.49,0.0,46389.87],
+["2042-12-20",2934.25,2607.97,326.28,0.0,43781.9],
+["2043-01-20",2934.25,2626.32,307.93,0.0,41155.58],
+["2043-02-20",2934.25,2644.79,289.46,0.0,38510.79],
+["2043-03-20",2934.25,2663.39,270.86,0.0,35847.4],
+["2043-04-20",2934.25,2682.12,252.13,0.0,33165.28],
+["2043-05-20",2934.25,2700.99,233.26,0.0,30464.29],
+["2043-06-20",2934.25,2719.98,214.27,0.0,27744.31],
+["2043-06-30",150.0,0.0,0.0,150.0,27744.31],
+["2043-07-20",2934.25,2739.12,195.13,0.0,25005.19],
+["2043-08-20",2934.25,2758.38,175.87,0.0,22246.81],
+["2043-09-20",2934.25,2777.78,156.47,0.0,19469.03],
+["2043-10-20",2934.25,2797.32,136.93,0.0,16671.71],
+["2043-11-20",2934.25,2816.99,117.26,0.0,13854.72],
+["2043-12-20",2934.25,2836.81,97.44,0.0,11017.91],
+["2044-01-20",2934.25,2856.76,77.49,0.0,8161.15],
+["2044-02-20",2934.25,2876.85,57.4,0.0,5284.3],
+["2044-03-20",2934.25,2897.08,37.17,0.0,2387.22],
+["2044-04-20",2404.01,2387.22,16.79,0.0,0.0]];
+const TIPARIT = "2026-12-17";
 
-        function calculate() {
-            const P = parseFloat(document.getElementById('balance').value) || 0;
-            const annualRate = parseFloat(document.getElementById('rate').value) || 0;
-            const originalMonths = parseInt(document.getElementById('months').value) || 0;
-            const extraAmount = parseFloat(document.getElementById('extra').value) || 0;
+const zi = s => { const [a, l, z] = s.split("-").map(Number); return new Date(a, l - 1, z); };
+const LUNI = ["ian.", "feb.", "mar.", "apr.", "mai", "iun.", "iul.", "aug.", "sept.", "oct.", "nov.", "dec."];
+const data = d => d.getDate() + " " + LUNI[d.getMonth()] + " " + d.getFullYear();
+const lunaAn = d => LUNI[d.getMonth()].replace(".", "") + " " + d.getFullYear();
+const nf = new Intl.NumberFormat("ro-RO", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const lei = x => nf.format(Math.abs(x) < 0.005 ? 0 : x) + " lei";
+const r2 = x => Math.round(x * 100) / 100;
+const zileIntre = (a, b) => Math.round((b - a) / 864e5);
+function durata(n) {
+  const ani = Math.floor(n / 12), luni = n % 12, p = [];
+  if (ani) p.push(ani === 1 ? "1 an" : ani + " ani");
+  if (luni) p.push(luni === 1 ? "1 lună" : luni + " luni");
+  return p.join(" și ") || "0 luni";
+}
 
-            if (P <= 0 || annualRate <= 0 || originalMonths <= 0) return;
+/* Rândurile din grafic, cu soldul dinainte și factorul de dobândă al fiecărei perioade
+   (dobânda băncii / soldul dinainte: 5,9% pe an până în iul. 2028, apoi 8,44%). */
+const RANDURI = (() => {
+  let inainte = r2(GRAFIC[0][5] + GRAFIC[0][2]);
+  const out = [];
+  for (const [d, total, princ, dob, com, sold] of GRAFIC) {
+    const rand = {data: zi(d), total, princ, dob, com, sold, inainte, rata: com === 0};
+    rand.factor = rand.rata && inainte > 0 ? dob / inainte : 0;
+    out.push(rand);
+    inainte = sold;
+  }
+  return out;
+})();
+const SOLD_INITIAL = RANDURI[0].inainte;
 
-            const r = annualRate / 100 / 12;
+/* Ce s-a plătit deja: banca ia rata pe data din grafic (pe 20). */
+function stare(azi) {
+  let k = 0;
+  while (k < RANDURI.length && RANDURI[k].data <= azi) k++;
+  return {k, sold: k ? RANDURI[k - 1].sold : SOLD_INITIAL};
+}
 
-            // --- Baseline Calculation ---
-            const originalMonthly = Number(calculateAnnuity(P, annualRate, originalMonths).toFixed(2));
-            let baselineInterest = 0;
-            let tempP = P;
-            for (let i = 0; i < originalMonths; i++) {
-                const interest = Number((tempP * r).toFixed(2));
-                baselineInterest += interest;
-                const payment = Math.min(Number((tempP + interest).toFixed(2)), originalMonthly);
-                tempP = Number((tempP + interest - payment).toFixed(2));
-            }
-            const originalTotalRepayment = Number((P + baselineInterest).toFixed(2));
+/* Simulează restul creditului de azi încolo, cu o plată anticipată făcută azi.
+   Rata lunară rămâne cea din grafic; dobânda fiecărei luni se calculează pe soldul nou,
+   cu același factor ca în grafic. În luna în care depui, dobânda se împarte pe zile:
+   pe soldul vechi până azi, pe cel nou de azi până la scadență. */
+function simuleaza(azi, depunere) {
+  const {k, sold: soldAzi} = stare(azi);
+  let sold = r2(Math.max(0, soldAzi - depunere));
+  const rez = {sold, dobanda: 0, comisioane: 0, rate: 0, ultima: null};
+  for (let i = k; i < RANDURI.length && sold > 0.004; i++) {
+    const r = RANDURI[i];
+    if (!r.rata) { rez.comisioane += r.com; continue; }
+    let dob;
+    if (i === k && depunere > 0) {
+      const start = i ? RANDURI.slice(0, i).reverse().find(x => x.rata).data
+                      : new Date(r.data.getFullYear(), r.data.getMonth() - 1, r.data.getDate());
+      const tot = Math.max(1, zileIntre(start, r.data));
+      const vechi = Math.min(tot, Math.max(0, zileIntre(start, azi)));
+      dob = r2(r.factor * (soldAzi * vechi + sold * (tot - vechi)) / tot);
+    } else {
+      dob = r2(sold * r.factor);
+    }
+    const plata = r.total - r.com;
+    const princ = Math.min(sold, r2(plata - dob));
+    sold = r2(sold - princ);
+    rez.dobanda = r2(rez.dobanda + dob);
+    rez.rate++;
+    rez.ultima = r.data;
+  }
+  return rez;
+}
 
-            // --- Advanced Calculation (with simulation & rounding) ---
-            let currentP = P;
-            let totalInterestPaid = 0;
-            let currentMonthly = originalMonthly;
-            let monthCount = 0;
+function cifra(s) {
+  let t = String(s).replace(/[\s_]/g, "").replace(/lei/i, "");
+  if (t.includes(",")) t = t.replace(/\./g, "").replace(",", ".");      // 10.000,50
+  else if (/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, "");    // 10.000
+  // altfel punctul e virgulă zecimală: 10000.50
+  const x = parseFloat(t);
+  return isFinite(x) && x > 0 ? x : 0;
+}
 
-            // Simulation loop (Standard Bank Amortization)
-            while (currentP > 0.005 && monthCount < 600) {
-                monthCount++;
+const $ = id => document.getElementById(id);
+const AZI = (() => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); })();
+const ACUM = stare(AZI);
+const BAZA = simuleaza(AZI, 0);
 
-                // 1. Calculate Interest for the current principal (rounded to 2 decimals like a bank)
-                const interest = Number((currentP * r).toFixed(2));
-                totalInterestPaid += interest;
+function arataAcum() {
+  $("azi").textContent = "Azi, " + data(AZI) + " · după graficul băncii din " + data(zi(TIPARIT));
+  $("sold").textContent = lei(ACUM.sold);
+  const urm = RANDURI.slice(ACUM.k).find(r => r.rata);
+  $("urm").textContent = urm ? lei(urm.total) : "—";
+  $("urmdata").textContent = urm ? "pe " + data(urm.data) : "";
+  $("rate").textContent = BAZA.rate ? BAZA.rate + " (până în " + lunaAn(BAZA.ultima) + ")" : "0";
+  $("dob").textContent = lei(BAZA.dobanda);
+  const platit = SOLD_INITIAL - ACUM.sold;
+  const pct = SOLD_INITIAL ? platit / SOLD_INITIAL * 100 : 0;
+  $("barfill").style.width = pct.toFixed(2) + "%";
+  $("barlbl").textContent = "Plătit din principal: " + lei(platit) + " din " + lei(SOLD_INITIAL)
+    + " (" + pct.toLocaleString("ro-RO", {maximumFractionDigits: 1}) + "%)";
+}
 
-                // 2. Regular Payment
-                let payment = Math.min(Number((currentP + interest).toFixed(2)), currentMonthly);
-                currentP = Number((currentP + interest - payment).toFixed(2));
+function calculeaza() {
+  let dep = cifra($("depui").value);
+  try { localStorage.setItem("credit-depunere", $("depui").value); } catch (e) {}
+  if (!dep || !ACUM.sold) { $("rez").classList.add("hidden"); return; }
+  dep = Math.min(dep, ACUM.sold);
+  const nou = simuleaza(AZI, dep);
+  const ecoDob = r2(BAZA.dobanda - nou.dobanda);
+  const ecoCom = r2(BAZA.comisioane - nou.comisioane);
+  $("eco").textContent = lei(ecoDob + ecoCom);
+  $("ecodet").textContent = "dobândă " + lei(ecoDob) + (ecoCom > 0 ? " + comision anual " + lei(ecoCom) : "");
+  const taiate = BAZA.rate - nou.rate;
+  $("tai").textContent = taiate === 1 ? "1 rată" : taiate + " rate";
+  $("taidet").textContent = nou.rate
+    ? durata(taiate) + " mai devreme · scade soldul cu " + lei(dep)
+    : "creditul se închide · scade soldul cu " + lei(dep);
+  $("ram").textContent = lei(nou.sold);
+  $("ramrate").textContent = nou.rate ? nou.rate + "" : "0";
+  $("ramfin").textContent = nou.ultima ? data(nou.ultima) : "—";
+  $("ramdob").textContent = lei(nou.dobanda);
+  $("rez").classList.remove("hidden");
+}
 
-                // 3. Extra Payment (Applied after regular payment for the month)
-                let applyExtra = false;
-                if (currentFrequency === 'once' && monthCount === 1) applyExtra = true;
-                // Annual payment typically starts in the first year
-                if (currentFrequency === 'annual' && (monthCount - 1) % 12 === 0) applyExtra = true;
-
-                if (applyExtra && currentP > 0) {
-                    const actualExtra = Math.min(currentP, extraAmount);
-                    currentP = Number((currentP - actualExtra).toFixed(2));
-
-                    // If Strategy is Reduce Rate, recalculate installment for the remaining duration
-                    if (currentStrategy === 'installment') {
-                        const remainingDuration = originalMonths - monthCount;
-                        if (remainingDuration > 0) {
-                            currentMonthly = Number(calculateAnnuity(currentP, annualRate, remainingDuration).toFixed(2));
-                        } else {
-                            currentMonthly = currentP;
-                        }
-                    }
-                }
-
-                if (currentP <= 0) break;
-            }
-
-            const newTotalRepayment = Number((P + totalInterestPaid).toFixed(2));
-            const totalSavings = originalTotalRepayment - newTotalRepayment;
-
-            // --- UI Updates ---
-            document.getElementById('totalSavings').innerText = `${Math.round(totalSavings).toLocaleString('ro-RO')} RON`;
-            document.getElementById('newMonthly').innerText = `${Math.round(currentMonthly).toLocaleString('ro-RO')} RON`;
-
-            document.getElementById('compOldRate').innerText = `${Math.round(originalMonthly).toLocaleString('ro-RO')} RON`;
-            document.getElementById('compNewRate').innerHTML = `${Math.round(currentMonthly).toLocaleString('ro-RO')} RON ${currentMonthly < originalMonthly - 1 ? '<span class="diff-tag diff-good">▼</span>' : ''}`;
-
-            document.getElementById('compOldTotal').innerText = `${Math.round(originalTotalRepayment).toLocaleString('ro-RO')} RON`;
-            document.getElementById('compNewTotal').innerText = `${Math.round(newTotalRepayment).toLocaleString('ro-RO')} RON`;
-
-            document.getElementById('compOldMonths').innerText = `${originalMonths} luni`;
-            document.getElementById('compNewMonths').innerHTML = `${monthCount} luni ${monthCount < originalMonths ? '<span class="diff-tag diff-good">▼</span>' : ''}`;
-
-            // Time Remaining Card
-            document.getElementById('timeRemaining').innerText = monthCount >= 12
-                ? `${(monthCount / 12).toFixed(1)} ani`
-                : `${monthCount} luni`;
-
-            if (currentStrategy === 'period') {
-                document.getElementById('impactLabel').innerText = "Timp Economisit";
-                const monthsSaved = originalMonths - monthCount;
-                document.getElementById('impactValue').innerText = monthsSaved >= 12
-                    ? `${(monthsSaved / 12).toFixed(1)} ani`
-                    : `${Math.round(monthsSaved)} luni`;
-            } else {
-                document.getElementById('impactLabel').innerText = "Rată Scăzută Cu";
-                document.getElementById('impactValue').innerText = `${Math.round(originalMonthly - currentMonthly)} RON`;
-            }
-        }
-
-        calculate();
-    </script>
+arataAcum();
+$("nota").textContent = "Estimare pe baza graficului: dobânda 5,9% până în iulie 2028, apoi 8,44% cum e trecută în grafic (dobânda variabilă se poate schimba). "
+  + "Comisionul anual de 150 lei (30 iunie) se plătește cât timp mai e credit. "
+  + "După o plată anticipată banca îți dă un grafic nou; de atunci calculele de aici nu mai sunt exacte până nu se pune graficul nou.";
+try { const v = localStorage.getItem("credit-depunere"); if (v) $("depui").value = v; } catch (e) {}
+$("depui").addEventListener("input", calculeaza);
+calculeaza();
+</script>
 </body>
-
 </html>
