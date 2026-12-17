@@ -59,18 +59,6 @@ label.lbl{margin-bottom:8px}
     <p class="sub" id="azi"></p>
   </header>
 
-  <section class="card" aria-labelledby="t-acum">
-    <span class="lbl" id="t-acum">Mai ai de dat din credit</span>
-    <div class="big" id="sold"></div>
-    <div class="rows">
-      <div class="row"><span>Următoarea rată</span><b><span id="urm"></span><small id="urmdata"></small></b></div>
-      <div class="row"><span>Rate rămase</span><b id="rate"></b></div>
-      <div class="row"><span>Dobândă rămasă de plătit</span><b id="dob"></b></div>
-    </div>
-    <div class="bar" aria-hidden="true"><i id="barfill"></i></div>
-    <div class="barlbl" id="barlbl"></div>
-  </section>
-
   <section class="card">
     <label class="lbl" for="depui">Cât depui acum</label>
     <div class="inp"><input id="depui" type="text" inputmode="decimal" autocomplete="off" placeholder="0"><span>lei</span></div>
@@ -82,20 +70,6 @@ label.lbl{margin-bottom:8px}
       <span class="lbl">Economisești</span>
       <div class="big good" id="eco"></div>
       <div class="small" id="ecodet"></div>
-    </div>
-    <div class="card">
-      <span class="lbl">Tai din credit</span>
-      <div class="big acc" id="tai"></div>
-      <div class="small" id="taidet"></div>
-    </div>
-    <div class="card">
-      <span class="lbl">Mai rămâne</span>
-      <div class="big" id="ram"></div>
-      <div class="rows">
-        <div class="row"><span>Rate rămase</span><b id="ramrate"></b></div>
-        <div class="row"><span>Ultima rată</span><b id="ramfin"></b></div>
-        <div class="row"><span>Dobândă rămasă de plătit</span><b id="ramdob"></b></div>
-      </div>
     </div>
   </section>
 
@@ -416,18 +390,7 @@ const ACUM = stare(AZI);
 const BAZA = simuleaza(AZI, 0);
 
 function arataAcum() {
-  $("azi").textContent = "Azi, " + data(AZI) + " · după graficul băncii din " + data(zi(TIPARIT));
-  $("sold").textContent = lei(ACUM.sold);
-  const urm = RANDURI.slice(ACUM.k).find(r => r.rata);
-  $("urm").textContent = urm ? lei(urm.total) : "—";
-  $("urmdata").textContent = urm ? "pe " + data(urm.data) : "";
-  $("rate").textContent = BAZA.rate ? BAZA.rate + " (până în " + lunaAn(BAZA.ultima) + ")" : "0";
-  $("dob").textContent = lei(BAZA.dobanda);
-  const platit = SOLD_INITIAL - ACUM.sold;
-  const pct = SOLD_INITIAL ? platit / SOLD_INITIAL * 100 : 0;
-  $("barfill").style.width = pct.toFixed(2) + "%";
-  $("barlbl").textContent = "Plătit din principal: " + lei(platit) + " din " + lei(SOLD_INITIAL)
-    + " (" + pct.toLocaleString("ro-RO", {maximumFractionDigits: 1}) + "%)";
+  $("azi").textContent = "Azi, " + data(AZI);
 }
 
 function calculeaza() {
@@ -440,22 +403,11 @@ function calculeaza() {
   const ecoCom = r2(BAZA.comisioane - nou.comisioane);
   $("eco").textContent = lei(ecoDob + ecoCom);
   $("ecodet").textContent = "dobândă " + lei(ecoDob) + (ecoCom > 0 ? " + comision anual " + lei(ecoCom) : "");
-  const taiate = BAZA.rate - nou.rate;
-  $("tai").textContent = taiate === 1 ? "1 rată" : taiate + " rate";
-  $("taidet").textContent = nou.rate
-    ? durata(taiate) + " mai devreme · scade soldul cu " + lei(dep)
-    : "creditul se închide · scade soldul cu " + lei(dep);
-  $("ram").textContent = lei(nou.sold);
-  $("ramrate").textContent = nou.rate ? nou.rate + "" : "0";
-  $("ramfin").textContent = nou.ultima ? data(nou.ultima) : "—";
-  $("ramdob").textContent = lei(nou.dobanda);
   $("rez").classList.remove("hidden");
 }
 
 arataAcum();
-$("nota").textContent = "Estimare pe baza graficului: dobânda 5,9% până în iulie 2028, apoi 8,44% cum e trecută în grafic (dobânda variabilă se poate schimba). "
-  + "Comisionul anual de 150 lei (30 iunie) se plătește cât timp mai e credit. "
-  + "După o plată anticipată banca îți dă un grafic nou; de atunci calculele de aici nu mai sunt exacte până nu se pune graficul nou.";
+$("nota").textContent = "Estimare după graficul de rambursare al băncii, pentru o plată făcută azi. Dobânda variabilă se poate schimba.";
 try { const v = localStorage.getItem("credit-depunere"); if (v) $("depui").value = v; } catch (e) {}
 $("depui").addEventListener("input", calculeaza);
 calculeaza();
